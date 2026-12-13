@@ -1,5 +1,5 @@
 // Увесь DOM-інтерфейс. Тут немає логіки сцени – лише відображення.
-import { vibrate } from './experience.js';
+import { vibrate } from './util.js';
 import { Snd } from './audio.js';
 import { ATMOSPHERES } from './config.js';
 
@@ -10,6 +10,7 @@ const COACH = {
   rot: 'Вліво-вправо – обертання · вгору-вниз – нахил',
   insp: 'Крутіть пальцем у всі боки · 2 пальці – масштаб · торкніться точки',
 };
+const body = document.body;
 const ATM_ICON = ['#i-sun', '#i-sunset', '#i-moon', '#i-snow'];
 
 export class UI {
@@ -42,9 +43,10 @@ export class UI {
   status(cls, text) { $('status').className = cls; $('statusTxt').textContent = text; }
 
   scanning(on) {
-    document.body.classList.toggle('scanning', on);
+    body.classList.toggle('scanning', on);
     clearTimeout(this.timers.tips);
     $('scan').classList.remove('tips');
+    $('scanTip').textContent = 'Тримайте телефон за 30–50 см, без відблисків на зображенні';
     if (on) this.timers.tips = setTimeout(() => $('scan').classList.add('tips'), 6000);
   }
 
@@ -89,7 +91,7 @@ export class UI {
 
   onReturned(shown) {
     if (shown) { this.scanning(false); this.status('found', 'Мітку розпізнано'); }
-    else { this.scanning(true); this.status('lost', 'Мітку втрачено · наведіть на обкладинку'); }
+    else { this.scanning(true); this.status('', 'Наведіть камеру на обкладинку'); }
   }
 
   onHike(on, finished = false) {
@@ -220,6 +222,21 @@ export class UI {
     $('load').setAttribute('aria-valuenow', pct);
     $('loadTxt').textContent = k >= 1 ? 'Усе готово' : `Готуємо гори… ${pct}%`;
     if (k >= 1) $('load').classList.add('done');
+    this.percent = pct;
+    if (this.preparingText) this.preparing(this.preparingText);
+  }
+
+  // камера вже видна, а AR ще готується: пояснюємо, що відбувається
+  preparing(text) {
+    this.preparingText = text;
+    clearTimeout(this.timers.slow);
+    body.classList.toggle('preparing', !!text);
+    if (!text) { $('scanTxt').textContent = 'Наведіть камеру на обкладинку'; return; }
+    $('scanTxt').textContent = this.percent < 100 ? `${text} ${this.percent || 0}%` : text;
+    this.timers.slow = setTimeout(() => {
+      $('scanTip').textContent = 'Перший запуск на деяких телефонах триває до пів хвилини. Не закривайте сторінку.';
+      $('scan').classList.add('tips');
+    }, 7000);
   }
 
   startError(text) {

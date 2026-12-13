@@ -12,7 +12,7 @@ const loadPoster = () => poster || (poster = new Promise((res, rej) => {
   const img = new Image();
   img.onload = () => res(img);
   img.onerror = rej;
-  img.src = 'assets/hero.jpg';
+  img.src = 'assets/hero.webp';
 }));
 
 // Розмиваємо ОДИН раз у маленький canvas (а не фільтруємо живе відео щокадру).

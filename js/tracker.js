@@ -9,10 +9,6 @@ import * as THREE from '../vendor/three/three.module.min.js';
 const WARMUP = 2;   // стільки вдалих кадрів поспіль, перш ніж показати сцену
 const MISS = 10;    // стільки невдалих кадрів, перш ніж вважати мітку втраченою
 
-export class CameraError extends Error {
-  constructor(kind, cause) { super(kind); this.kind = kind; this.cause = cause; }
-}
-
 export class Tracker {
   constructor({ video, onPose, onResize }) {
     this.video = video;
@@ -26,39 +22,9 @@ export class Tracker {
     this.markerWidth = 1080;
     this.postMatrix = new THREE.Matrix4();
     this.pose = new THREE.Matrix4();
-    this.stream = null;
     this.controller = null;
     this.Controller = null;
     this.targets = null;
-  }
-
-  async startCamera() {
-    if (!window.isSecureContext) throw new CameraError('insecure');
-    if (!navigator.mediaDevices?.getUserMedia) throw new CameraError('unsupported');
-    if (this.stream && this.stream.getVideoTracks().some(t => t.readyState === 'live')) {
-      await this.video.play().catch(() => {});
-      return;
-    }
-    let stream;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } },
-      });
-    } catch (e) {
-      const kind = e.name === 'NotAllowedError' || e.name === 'SecurityError' ? 'denied'
-        : e.name === 'NotFoundError' || e.name === 'OverconstrainedError' ? 'nocamera' : 'busy';
-      throw new CameraError(kind, e);
-    }
-    this.stream = stream;
-    const v = this.video;
-    v.srcObject = stream;
-    await new Promise(res => (v.readyState >= 1 && v.videoWidth ? res() : v.addEventListener('loadedmetadata', res, { once: true })));
-    await v.play().catch(() => {});
-    if (!this.resizeBound) {
-      this.resizeBound = () => this.handleVideoResize();
-      v.addEventListener('resize', this.resizeBound);
-    }
   }
 
   async loadLibrary(targetsUrl) {
@@ -86,6 +52,10 @@ export class Tracker {
     this.video.width = w;
     this.video.height = h;
     this.builtFor = `${this.video.videoWidth}x${this.video.videoHeight}@${this.trackSide}`;
+    if (!this.resizeBound) {
+      this.resizeBound = () => this.handleVideoResize();
+      this.video.addEventListener('resize', this.resizeBound);
+    }
     const c = new this.Controller({ inputWidth: w, inputHeight: h, maxTrack: 1 });
     const { dimensions } = c.addImageTargetsFromBuffer(this.targets.slice(0));
     const [mw, mh] = dimensions[0];

@@ -17,8 +17,14 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="css/app.css">
 <link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/ui.js">
+<link rel="modulepreload" href="js/camera.js">
+<link rel="modulepreload" href="js/util.js">
+<link rel="modulepreload" href="js/audio.js">
+<link rel="modulepreload" href="js/config.js">
+<link rel="modulepreload" href="js/gestures.js">
+<link rel="modulepreload" href="js/snapshot.js">
 <link rel="modulepreload" href="vendor/three/three.module.min.js">
-<link rel="modulepreload" href="vendor/mindar/controller-mGt1s8dJ.js">
 <link rel="preload" href="assets/model.glb" as="fetch" crossorigin>
 </head>
 <body data-screen="start">
@@ -76,7 +82,7 @@
 
 <!-- пошук мітки -->
 <div id="scan">
-  <div id="frame"><img src="assets/marker-thumb.jpg" alt=""><i></i><i></i><i></i><i></i><b></b></div>
+  <div id="frame"><img src="assets/marker-thumb.webp" alt=""><i></i><i></i><i></i><i></i><b></b></div>
   <p id="scanTxt">Наведіть камеру на обкладинку</p>
   <p id="scanTip">Тримайте телефон за 30–50 см, без відблисків на зображенні</p>
 </div>

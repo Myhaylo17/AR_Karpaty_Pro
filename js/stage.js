@@ -120,15 +120,17 @@ export class Stage {
     this.mover.add(shadow);
   }
 
-  // прогріваємо шейдери заздалегідь, щоб перша поява моделі не «фризила»
-  precompile(fx) {
+  // прогріваємо шейдери заздалегідь, щоб перша поява моделі не «фризила».
+  // compileAsync не блокує сторінку там, де браузер уміє компілювати паралельно.
+  async precompile(fx) {
     const vis = this.anchor.visible;
     this.anchor.visible = true;
     fx.scan();        // варіант із площиною зрізу і без ліхтаря (як під час появи)
-    this.renderer.compile(this.scene, this.camera);
+    const a = this.renderer.compileAsync(this.scene, this.camera);
     fx.skipScan();    // звичайний варіант
-    this.renderer.compile(this.scene, this.camera);
+    const b = this.renderer.compileAsync(this.scene, this.camera);
     this.anchor.visible = vis;
+    await Promise.race([Promise.all([a, b]), new Promise(res => setTimeout(res, 4000))]);
   }
 
   resize(width, height) {

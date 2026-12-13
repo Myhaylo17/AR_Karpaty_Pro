@@ -3,6 +3,7 @@
 import * as THREE from '../vendor/three/three.module.min.js';
 import { FX } from './fx.js';
 import { Snd } from './audio.js';
+import { vibrate } from './util.js';
 import { HOME, LIMITS, PIVOT_Y, HIKE_MS, TOUR_STEP_MS, IDLE_AUTOROTATE_MS, ROUTE_INFO, buildPOI } from './config.js';
 
 const { clamp, lerp } = THREE.MathUtils;
@@ -14,12 +15,6 @@ const spring = x => (x <= 0 ? 0 : x >= 1 ? 1 : Math.pow(2, -10 * x) * Math.sin((
 const AX = new THREE.Vector3(1, 0, 0), AZ = new THREE.Vector3(0, 0, 1);
 const Q_VIEW = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.42, 0, 0));    // ракурс огляду: трохи зверху
 const Q_FOCUS = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.55, 0, 0));
-
-export const vibrate = p => {
-  try {
-    if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p);
-  } catch (_) { /* не підтримується */ }
-};
 
 export class Experience {
   constructor(stage, ui) {
