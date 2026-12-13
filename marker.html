@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#081a14">
+<title>Карпатський маршрут · обкладинка для AR</title>
+<link rel="icon" href="assets/icon-192.png">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:radial-gradient(circle at 70% 20%,#14352a,#050b08 70%);color:#f6f3ea;font-family:Inter,"Segoe UI",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:5vw;padding:24px}
+  figure{margin:0;line-height:0;cursor:zoom-in}
+  figure img{height:min(92vh,1100px);max-width:58vw;width:auto;object-fit:contain;border-radius:10px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+  aside{width:min(360px,34vw);text-align:center}
+  h1{font-size:clamp(20px,2vw,28px);margin:0 0 16px;color:#e9b44c}
+  #qr{display:inline-block;background:#fff;padding:16px;border-radius:18px;line-height:0}
+  #qr svg{width:min(24vw,260px);height:auto}
+  ol{text-align:left;line-height:1.6;padding-left:1.3em;color:#d3ddd7;font-size:15px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;margin:5px;border-radius:18px;font:700 16px inherit;text-decoration:none;border:1.5px solid rgba(233,180,76,.4);color:#f6f3ea;background:none;cursor:pointer}
+  .btn.primary{background:#e9b44c;border-color:#e9b44c;color:#1d1604}
+  small{display:block;margin-top:14px;opacity:.55;word-break:break-all}
+  @media (max-aspect-ratio:1/1){
+    body{flex-direction:column}
+    figure img{height:auto;max-width:100%;width:100%}
+    aside{width:100%}
+    .desktop{display:none}
+  }
+  @media print{body{background:none;display:block;padding:0}aside{display:none}figure img{height:100vh;max-width:100%;box-shadow:none;border-radius:0}}
+</style>
+</head>
+<body>
+<figure id="photo"><img src="assets/marker.jpg" alt="Обкладинка «Карпатський маршрут» – мітка для AR"></figure>
+<aside>
+  <h1>AR «Карпатський маршрут»</h1>
+  <div class="desktop">
+    <div id="qr" aria-label="QR-код на AR-застосунок"></div>
+    <ol>
+      <li>Відскануйте QR-код камерою телефона.</li>
+      <li>Натисніть «Увімкнути камеру».</li>
+      <li>Наведіть телефон на обкладинку з відстані 30–50 см.</li>
+    </ol>
+  </div>
+  <p>
+    <a class="btn primary" href="./">Відкрити AR</a>
+    <a class="btn" href="assets/marker.png" download="karpatskyi-marshrut.png">Завантажити для друку</a>
+  </p>
+  <small class="desktop" id="link"></small>
+</aside>
+<script src="vendor/qrcode.js"></script>
+<script>
+  const url = new URL(new URLSearchParams(location.search).get('url') || './', location.href).href;
+  const qr = qrcode(0, 'M');
+  qr.addData(url);
+  qr.make();
+  document.getElementById('qr').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
+  document.getElementById('link').textContent = url;
+  document.getElementById('photo').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.getElementById('photo').requestFullscreen?.().catch(() => {});
+  });
+</script>
+</body>
+</html>
