@@ -229,6 +229,8 @@ function syncTracker() {
 let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
+  // На екранах 120–240 Гц малюємо через кадр (60–80 разів/с): GPU лишається для розпізнавання.
+  if (now - last < 10) return;
   const raw = Math.max(now - last, 0);
   const dt = Math.min(raw, 80);
   last = now;
